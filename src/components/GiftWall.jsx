@@ -71,7 +71,7 @@ function AddForm({ people, onAdd, notify }) {
   return (
     <form className="card add" onSubmit={submit}>
       <div>
-        <label htmlFor="newName">名字</label>
+        <label htmlFor="newName">名稱</label>
         <input id="newName" ref={nameRef} maxLength={20} placeholder="例如：小明" value={name} onChange={(e) => setName(e.target.value)} />
       </div>
       <div>
@@ -125,7 +125,7 @@ function GiftCard({ person: p, color, actions, onRemove }) {
 
       <div>
         <label htmlFor={`g-${p.id}`}>帶來的禮物</label>
-        <textarea id={`g-${p.id}`} rows={2} maxLength={200} value={p.gift!=""?p.gift:"聖誕禮物"} onChange={(e) => actions.setGift(p.id, e.target.value)} />
+        <textarea id={`g-${p.id}`} rows={2} maxLength={200} value={p.gift!=""?p.gift:"神秘禮物"} onChange={(e) => actions.setGift(p.id, e.target.value)} />
       </div>
       <button className="x" type="button" aria-label={`移除 ${p.name}`} title="移除" onClick={onRemove}>
         ×

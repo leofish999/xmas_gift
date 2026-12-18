@@ -7,6 +7,7 @@ import RevealPanel from './components/RevealPanel.jsx';
 import Toast from './components/Toast.jsx';
 import { loadState, saveState, uid } from './lib/storage.js';
 import { drawPairs } from './lib/draw.js';
+import { loadTarget, saveTarget, formatTargetDate } from './lib/target.js';
 
 const TABS = [
   ['people', '1 禮物牆'],
@@ -21,6 +22,12 @@ export default function App() {
     return s;
   });
   const [toast, setToast] = useState('');
+  // 開獎時間：頁首選、開獎頁顯示，兩邊共用同一個值
+  const [target, setTarget] = useState(loadTarget);
+  const changeTarget = (v) => {
+    setTarget(v);
+    saveTarget(v);
+  };
   const undoRef = useRef(null);
   const warned = useRef(false);
 
@@ -42,7 +49,7 @@ export default function App() {
       setState((s) => {
         const people = fn(s.people);
         if (s.pairs) setTimeout(() => notify('名單有變動，抽籤結果已清除'));
-        return { ...s, people, pairs: null, seen: {}, sample: false };
+        return { ...s, people, pairs: null, seen: {}, showAll: false, sample: false };
       }),
     [notify]
   );
@@ -70,14 +77,17 @@ export default function App() {
     draw: () => {
       const pairs = drawPairs(state.people);
       if (!pairs) return false;
-      setState((s) => ({ ...s, pairs, seen: {} }));
+      setState((s) => ({ ...s, pairs, seen: {}, showAll: false }));
       notify('🎁 抽籤完成');
       return true;
     },
 
-    resetDraw: () => setState((s) => ({ ...s, pairs: null, seen: {} })),
+    resetDraw: () => setState((s) => ({ ...s, pairs: null, seen: {}, showAll: false })),
 
     markSeen: (id) => setState((s) => ({ ...s, seen: { ...s.seen, [id]: true } })),
+
+    // 開獎頁「顯示所有開獎結果」的展開狀態；存在 state 裡，切換分頁回來還在
+    setShowAll: (showAll) => setState((s) => ({ ...s, showAll })),
   };
 
   // Ctrl+Z 復原刪除
@@ -97,12 +107,12 @@ export default function App() {
 
   return (
     <>
-      <Hero />
+      <Hero value={target} onChange={changeTarget} />
       <Tabs tabs={TABS} current={state.tab} onChange={actions.setTab} />
       <main className="wrap">
         {state.tab === 'people' && <GiftWall state={state} actions={actions} notify={notify} />}
         {state.tab === 'draw' && <DrawPanel state={state} actions={actions} />}
-        {state.tab === 'reveal' && <RevealPanel state={state} actions={actions} />}
+        {state.tab === 'reveal' && <RevealPanel state={state} actions={actions} targetLabel={formatTargetDate(target)} />}
       </main>
       <footer>
         <div className="wrap">

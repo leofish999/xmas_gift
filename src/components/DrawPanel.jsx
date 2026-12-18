@@ -4,13 +4,11 @@ import ConfirmDialog from './ConfirmDialog.jsx';
 export default function DrawPanel({ state, actions }) {
   const { people, pairs, seen } = state;
   const [msg, setMsg] = useState('');
-  const [showAll, setShowAll] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
 
   const reset = () => {
     actions.resetDraw();
     setMsg('');
-    setShowAll(false);
     setConfirmReset(false);
   };
 
@@ -24,12 +22,10 @@ export default function DrawPanel({ state, actions }) {
   ];
   const canDraw = !pairs && !checks.some(([s]) => s === 'bad');
   const seenCount = pairs ? people.filter((p) => seen[p.id]).length : 0;
-  const byId = (id) => people.find((p) => p.id === id);
 
   const doDraw = () => {
     if (actions.draw()) {
       setMsg('抽籤完成！結果已保密，大家可以去看自己抽中的禮物了。');
-      setShowAll(false);
     } else {
       setMsg('「不要抽到」的限制太多，找不到可行的配對，請放寬一些。');
     }
@@ -44,8 +40,7 @@ export default function DrawPanel({ state, actions }) {
         </div>
       </div>
 
-      <div className="drawbox">
-        <div className="card">
+      <div className="card">
           <h3>{pairs ?"抽籤完成":"抽籤前檢查"}</h3>
           <ul className="check">
             {checks.map(([s, t]) => (
@@ -55,65 +50,21 @@ export default function DrawPanel({ state, actions }) {
               </li>
             ))}
           </ul>
-          {pairs ? <> 
-          <button className="pri big" type="button"   onClick={doDraw}>
-            前往開獎
-            
-          </button>
-          <button
-                  className="ghost"
-                  type="button"
-                  onClick={() => setConfirmReset(true)}
-                >
-                  重新抽籤
-                </button>
-                </>
-                :<button className="pri big" type="button"  disabled={!canDraw} onClick={doDraw}>
-            開始抽籤
-            
-          </button> }
-          {msg && <p className="note" style={{ marginTop: 10 }}>{msg}</p>}
-        </div>
-
-        <div className="card">
-          <h3>揭曉進度</h3>
-          <p className="note" style={{ margin: '4px 0 0' }}>
-            抽完後請大家到「我抽中的禮物」點開自己的禮物盒。
-          </p>
-          <div className="progress">
-            <div style={{ width: pairs && people.length ? `${(seenCount / people.length) * 100}%` : 0 }} />
-          </div>
-          <p style={{ margin: 0, fontWeight: 700 }}>{pairs ? `${seenCount} / ${people.length} 人已查看` : '尚未抽籤'}</p>
-
-          {pairs && (
-            <>
-              <div className="seen">
-                {people.map((p) => (
-                  <span key={p.id} className={seen[p.id] ? 'y' : ''}>
-                    {p.name}
-                  </span>
-                ))}
-              </div>
-              <div className="row">
-                <button className="ghost" type="button" onClick={() => setConfirmReset(true)}>
-                  重新抽籤
-                </button>
-                <button className="ghost" type="button" onClick={() => setShowAll((v) => !v)}>
-                  主辦人檢視全部配對
-                </button>
-              </div>
-              {showAll && (
-                <div className="wishbox" style={{ marginTop: 14 }}>
-                  {people.map((p) => (
-                    <div key={p.id}>
-                      {p.name} 的「{p.gift || '禮物'}」→ <b>{byId(pairs[p.id])?.name}</b>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </>
+          {pairs ? (
+            <div className="btn-pair">
+              <button className="pri big" type="button" onClick={() => actions.setTab('reveal')}>
+                前往開獎
+              </button>
+              <button className="ghost big" type="button" onClick={() => setConfirmReset(true)}>
+                重新抽籤
+              </button>
+            </div>
+          ) : (
+            <button className="pri big" type="button" disabled={!canDraw} onClick={doDraw}>
+              開始抽籤
+            </button>
           )}
-        </div>
+          {msg && <p className="note" style={{ marginTop: 10 }}>{msg}</p>}
       </div>
 
       <ConfirmDialog
