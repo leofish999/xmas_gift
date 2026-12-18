@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { giverFor } from '../lib/draw.js';
 
 // needGender：聯誼版，禮物盒顏色會依開獎的人的性別改變
-export default function RevealPanel({ state, actions, targetLabel, needGender }) {
+export default function RevealPanel({ state, actions, targetLabel, needGender, text }) {
   const { people, pairs, seen } = state;
   const [who, setWho] = useState('');
   const [open, setOpen] = useState(false);
@@ -66,6 +66,7 @@ export default function RevealPanel({ state, actions, targetLabel, needGender })
                 setOpen(false);
                 setWho('');
               }}
+              text={text}
             />
           </div>
         </div>}
@@ -137,7 +138,7 @@ function AllResults({ people, pairs }) {
   );
 }
 
-function Result({ pairs, me, open, people, targetLabel, goDraw, hide }) {
+function Result({ pairs, me, open, people, targetLabel, goDraw, hide,text }) {
   if (!pairs)
     return (
       <>
@@ -176,7 +177,7 @@ function Result({ pairs, me, open, people, targetLabel, goDraw, hide }) {
         <span>{targetLabel}</span>
       </div>
       <p className="note" style={{ marginTop: 12 }}>
-        禮物請包裝好，卡片寫上祝福但不要署名！
+        {text.reveal?text.reveal:'禮物請包裝好，卡片寫上祝福但不要署名！'}
       </p>
       <button className="pri" type="button" style={{ marginTop: 14 }} onClick={hide}>
         換下一位

@@ -12,6 +12,9 @@ export const VERSION_TEXT = {
         聖誕交換<del>垃圾</del>禮物
       </>
     ),
+    reveal:<>
+        <del>竟然不是垃圾好失望，</del>希望大家都能抽到期待的禮物
+      </>,
     comments: [
       {
         who: '交換禮物衛冕冠軍的媽媽',
@@ -26,6 +29,12 @@ export const VERSION_TEXT = {
     tagline: (
       <>
         禮物不重要，心意最重要，<del>只要不要是垃圾就好</del>
+      </>
+    ),
+    // 抽籤頁的標題（沒寫就是「抽籤」）
+    drawTitle: (
+      <>
+        <del>撿垃圾</del>抽籤
       </>
     ),
   },

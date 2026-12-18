@@ -3,7 +3,8 @@ import ConfirmDialog from './ConfirmDialog.jsx';
 import { genderCount } from '../lib/draw.js';
 
 // needGender：聯誼版，每個人都選了性別才能抽籤
-export default function DrawPanel({ state, actions, needGender }) {
+// title：這個版本抽籤頁的標題（versionText.jsx 的 drawTitle），沒設定就用「抽籤」
+export default function DrawPanel({ state, actions, needGender, title = '抽籤' }) {
   const { people, pairs, seen } = state;
   const [msg, setMsg] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
@@ -44,7 +45,7 @@ export default function DrawPanel({ state, actions, needGender }) {
     <section>
       <div className="sec-h">
         <div>
-          <h2>抽籤</h2>
+          <h2>{title}</h2>
           <p>
             每人帶一份、抽一份，不會抽到自己的禮物，也會避開指定對象帶來的禮物。
             {needGender && '聯誼版一定會抽到異性帶來的禮物。'}

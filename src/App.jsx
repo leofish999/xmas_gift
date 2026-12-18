@@ -128,8 +128,8 @@ export default function App({ version }) {
       <Tabs tabs={TABS} current={state.tab} onChange={actions.setTab} />
       <main className="wrap">
         {state.tab === 'people' && <GiftWall state={state} actions={actions} notify={notify} needGender={needGender} />}
-        {state.tab === 'draw' && <DrawPanel state={state} actions={actions} needGender={needGender} />}
-        {state.tab === 'reveal' && <RevealPanel state={state} actions={actions} targetLabel={formatTargetDate(target)} needGender={needGender} />}
+        {state.tab === 'draw' && <DrawPanel state={state} actions={actions} needGender={needGender} title={text.drawTitle} />}
+        {state.tab === 'reveal' && <RevealPanel state={state} actions={actions} targetLabel={formatTargetDate(target)} needGender={needGender} text={text} />}
       </main>
       <footer>
         <div className="wrap">

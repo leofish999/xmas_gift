@@ -6,7 +6,7 @@ import { BASE } from './lib/routes.js';
 // 首頁上的三個入口。目前三個都先指向原本的交換禮物頁，之後可以各自換成不同頁面
 export const PAGES = [
   { path: 'xmas', title: '一般版', desc: '一般的交換禮物頁', Component: App },
-  { path: 'special', title: '特別版', desc: '也可能交換垃圾?', Component: App },
+  { path: 'special', title: '特別版', desc: '歡迎交換垃圾', Component: App },
   { path: 'date', title: '聯誼版', desc: '禮物一定是跟異性配對', Component: App },
 ];
 
