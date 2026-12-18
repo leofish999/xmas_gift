@@ -11,7 +11,7 @@ import { drawPairs } from './lib/draw.js';
 const TABS = [
   ['people', '1 禮物牆'],
   ['draw', '2 抽籤'],
-  ['reveal', '3 我抽中的禮物'],
+  ['reveal', '3 開獎'],
 ];
 
 export default function App() {
@@ -50,8 +50,8 @@ export default function App() {
   const actions = {
     setTab: (tab) => setState((s) => ({ ...s, tab })),
 
-    addPerson: ({ name, gift, place }) => {
-      updatePeople((ps) => [...ps, { id: uid(), name, gift, place }]);
+    addPerson: ({ name, gift }) => {
+      updatePeople((ps) => [...ps, { id: uid(), name, gift }]);
       notify(`${name} 已加入`);
     },
 

@@ -24,11 +24,7 @@ export function loadState() {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const s = JSON.parse(raw);
-      if (Array.isArray(s.people)) {
-        // 舊資料裡的照片已不再使用，讀取時丟掉以釋放空間
-        s.people = s.people.map(({ id, name, gift, place }) => ({ id, name, gift, place: place || '' }));
-        return s;
-      }
+      if (Array.isArray(s.people)) return s;
     }
   } catch {
     /* 讀不到就用示範資料 */

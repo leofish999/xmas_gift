@@ -60,7 +60,7 @@ export default function Hero() {
       <Snow />
       <div className="wrap">
         <div>
-          <h1>聖誕交換<del>垃圾</del>禮物</h1>
+          <h1 contenteditable="plaintext-only">聖誕交換<del>垃圾</del>禮物</h1>
           <ul className="comments" aria-label="大家的留言">
             {/* {COMMENTS.map((c) => (
               <li key={c.who}>

@@ -1,9 +1,12 @@
 import { useRef, useState } from 'react';
+import ConfirmDialog from './ConfirmDialog.jsx';
 
 const COLORS = ['#c8102e', '#165741', '#b7791f', '#2b6cb0', '#7b3f98', '#d0544a', '#2f855a', '#975a16'];
 
 export default function GiftWall({ state, actions, notify }) {
   const { people } = state;
+  // 等待確認要刪除的人；null 代表沒有開啟確認視窗
+  const [pending, setPending] = useState(null);
 
   return (
     <section>
@@ -27,10 +30,24 @@ export default function GiftWall({ state, actions, notify }) {
       ) : (
         <div className="plist">
           {people.map((p, i) => (
-            <GiftCard key={p.id} person={p} color={COLORS[i % COLORS.length]} actions={actions} />
+            <GiftCard key={p.id} person={p} color={COLORS[i % COLORS.length]} actions={actions} onRemove={() => setPending(p)} />
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        open={!!pending}
+        title={`確定要移除 ${pending?.name} 嗎？`}
+        confirmText="移除"
+        onCancel={() => setPending(null)}
+        onConfirm={() => {
+          actions.removePerson(pending.id);
+          setPending(null);
+        }}
+      >
+        {pending?.name} 帶來的「{pending?.gift || '禮物'}」會從禮物牆上移除。
+        {state.pairs && <b>目前的抽籤結果也會被清除，需要重新抽籤。</b>}
+      </ConfirmDialog>
     </section>
   );
 }
@@ -38,7 +55,6 @@ export default function GiftWall({ state, actions, notify }) {
 function AddForm({ people, onAdd, notify }) {
   const [name, setName] = useState('');
   const [gift, setGift] = useState('');
-  const [place, setPlace] = useState('');
   const nameRef = useRef(null);
 
   const submit = (e) => {
@@ -46,10 +62,9 @@ function AddForm({ people, onAdd, notify }) {
     const n = name.trim();
     if (!n) return nameRef.current?.focus();
     if (people.some((p) => p.name === n)) return notify('這個名字已經有了');
-    onAdd({ name: n, gift: gift.trim(), place: place.trim() });
+    onAdd({ name: n, gift: gift.trim() });
     setName('');
     setGift('');
-    setPlace('');
     nameRef.current?.focus();
   };
 
@@ -63,10 +78,6 @@ function AddForm({ people, onAdd, notify }) {
         <label htmlFor="newGift">帶來的禮物</label>
         <input id="newGift" maxLength={200} placeholder="例如：手沖咖啡組" value={gift} onChange={(e) => setGift(e.target.value)} />
       </div>
-      <div>
-        <label htmlFor="newPlace">送禮地點</label>
-        <input id="newPlace" maxLength={60} placeholder="例如：新北市蘆洲捷運站" value={place} onChange={(e) => setPlace(e.target.value)} />
-      </div>
       <button className="pri" type="submit">
         加入
       </button>
@@ -74,9 +85,37 @@ function AddForm({ people, onAdd, notify }) {
   );
 }
 
-function GiftCard({ person: p, color, actions }) {
+// 禮物圖的背景色。避開紅色系，免得跟紅色禮物盒混在一起
+const BG_COLORS = ['#165741', '#2b6cb0', '#7b3f98', '#975a16', '#2f855a', '#0f3d2e', '#2c5282', '#285e61', '#553c9a', '#744210'];
+
+// 依每個人的 id 挑一個看起來隨機、但每次都一樣的顏色（重新整理也不會變）
+function bgFor(id) {
+  let h = 0;
+  for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return BG_COLORS[h % BG_COLORS.length];
+}
+
+// 禮物示意圖：隨機底色、紅盒子、金色緞帶和蝴蝶結，不含文字
+function GiftPicture({ label, bg }) {
+  return (
+    <svg className="gimg" viewBox="0 0 480 360" role="img" aria-label={label}>
+      <rect width="480" height="360" fill={bg} />
+      <rect x="150" y="150" width="180" height="140" fill="#c8102e" />
+      <rect x="140" y="118" width="200" height="40" fill="rgba(0,0,0,.18)" />
+      <g fill="#e9b949">
+        <rect x="228" y="118" width="24" height="172" />
+        <rect x="140" y="200" width="200" height="18" />
+        <ellipse cx="214" cy="108" rx="28" ry="16" transform="rotate(-28.6 214 108)" />
+        <ellipse cx="266" cy="108" rx="28" ry="16" transform="rotate(28.6 266 108)" />
+      </g>
+    </svg>
+  );
+}
+
+function GiftCard({ person: p, color, actions, onRemove }) {
   return (
     <div className="person">
+      <GiftPicture label={`${p.name}帶來的禮物`} bg={bgFor(p.id)} />
       <div className="top">
         <span className="av" style={{ background: color }}>
           {p.name.slice(0, 1)}
@@ -86,9 +125,9 @@ function GiftCard({ person: p, color, actions }) {
 
       <div>
         <label htmlFor={`g-${p.id}`}>帶來的禮物</label>
-        <textarea id={`g-${p.id}`} rows={2} maxLength={200} value={p.gift} onChange={(e) => actions.setGift(p.id, e.target.value)} />
+        <textarea id={`g-${p.id}`} rows={2} maxLength={200} value={p.gift!=""?p.gift:"聖誕禮物"} onChange={(e) => actions.setGift(p.id, e.target.value)} />
       </div>
-      <button className="x" type="button" aria-label={`移除 ${p.name}`} title="移除" onClick={() => actions.removePerson(p.id)}>
+      <button className="x" type="button" aria-label={`移除 ${p.name}`} title="移除" onClick={onRemove}>
         ×
       </button>
     </div>

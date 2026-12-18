@@ -8,7 +8,7 @@ button,input,select,textarea{font:inherit;font-size:16px}
 button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 18px;font-weight:700}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 input,select,textarea{width:100%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;min-height:44px}
-del{text-decoration-line:line-through;text-decoration-thickness:.14em;text-decoration-color:var(--red);text-decoration-skip-ink:none}
+del,strike{text-decoration-line:line-through;text-decoration-thickness:.14em;text-decoration-color:var(--red);text-decoration-skip-ink:none}
 label{display:block;font-size:14px;color:var(--mute);margin:0 0 4px;font-weight:500}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
@@ -48,10 +48,17 @@ main{padding-block:32px 60px}
 .note{font-size:13px;color:var(--mute)}
 
 
-.add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1.2fr) auto;gap:10px;align-items:end}
+.add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto;gap:10px;align-items:end}
 @media(max-width:640px){.add{grid-template-columns:1fr}}
 .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;margin-top:18px}
 .person{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;position:relative}
+.gimg{display:block;width:100%;height:auto;border-radius:10px}
+.confirm{border:0;border-top:6px solid var(--red);border-radius:16px;padding:22px 24px;width:min(92vw,400px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.confirm::backdrop{background:rgba(11,31,24,.6)}
+.confirm h3{font-size:21px}
+.confirm p{margin:10px 0 0;color:var(--mute)}
+.confirm p b{display:block;margin-top:6px;color:var(--red);font-weight:500}
+.confirm .row{justify-content:flex-end}
 .person .top{display:flex;align-items:center;gap:10px}
 .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
 .person h3{font-size:19px;flex:1}
