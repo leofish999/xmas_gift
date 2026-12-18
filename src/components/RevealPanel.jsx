@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { giverFor } from '../lib/draw.js';
-import { isSafeImage } from '../lib/image.js';
 
 export default function RevealPanel({ state, actions }) {
   const { people, pairs, seen } = state;
@@ -93,21 +92,13 @@ function Result({ pairs, me, open, people, goDraw, hide }) {
     );
 
   const from = giverFor(pairs, people, me.id);
-  const hasPhoto = isSafeImage(from?.photo);
 
   return (
     <>
       <p style={{ margin: '0 0 10px' }}>{me.name}，你抽中的禮物是</p>
-      {hasPhoto && <img className="gphoto" src={from.photo} alt={from.gift} />}
       <div className="to">{from?.gift || '神秘禮物'}</div>
       <div className="wishbox">
-        由 <b>{from?.name}</b> 準備{hasPhoto ? '' : '，還沒有照片，等交換當天揭曉！'}
-        {from?.place && (
-          <>
-            <br />
-            送禮地點：<b>{from.place}</b>
-          </>
-        )}
+        由 <b>{from?.name}</b> 準備
       </div>
       <div className="rules">
         <span>NT$500 以內</span>

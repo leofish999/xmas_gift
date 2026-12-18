@@ -7,13 +7,11 @@ export default function DrawPanel({ state, actions }) {
 
   const names = people.map((p) => p.name.trim());
   const dup = names.some((x, i) => names.indexOf(x) !== i);
-  const noPhoto = people.filter((p) => !p.photo).length;
 
   // [狀態, 文字]：ok / warn / bad
   const checks = [
     [people.length >= 3 ? 'ok' : 'bad', `參加人數 ${people.length} 人（需 3 人以上）`],
     [dup ? 'bad' : 'ok', dup ? '有重複的名字，請改成不同的稱呼' : '名字沒有重複'],
-    [noPhoto ? 'warn' : 'ok', noPhoto ? `${noPhoto} 份禮物沒有照片（不影響抽籤）` : '每份禮物都有照片了'],
     ['ok', '預算 NT$500'],
   ];
   const canDraw = !pairs && !checks.some(([s]) => s === 'bad');

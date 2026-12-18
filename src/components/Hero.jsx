@@ -5,6 +5,19 @@ import Snow from './Snow.jsx';
 const fmt = (d) =>
   `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
+// <input type="datetime-local"> 用的格式「2026-12-25T20:00」（本地時間）
+const toInput = (d) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+
+// 預設：今年 12/25 晚上 8 點，過了 12/25 就用明年
+function defaultTarget() {
+  const now = new Date();
+  const y = now.getFullYear();
+  return toInput(now >= new Date(y, 11, 26) ? new Date(y + 1, 11, 25, 20) : new Date(y, 11, 25, 20));
+}
+
+const KEY = 'xmas-exchange-target';
+
 function useCountdown() {
   // useState / useEffect 只能在元件或自訂 hook 裡面呼叫
   const [now, setNow] = useState(() => new Date());
@@ -13,12 +26,22 @@ function useCountdown() {
     return () => clearInterval(t);
   }, []);
 
-  // 倒數到 12/25 晚上 8 點；時間到後顯示「聖誕快樂」到當天午夜，之後改倒數明年
-  const y = now.getFullYear();
-  let target = new Date(y, 11, 25, 20);
-  if (now >= new Date(y, 11, 26)) target = new Date(y + 1, 11, 25, 20);
+  // 使用者選的開獎時間，存在這台裝置，重新整理後還在
+  const [value, setValue] = useState(() => {
+    const saved = localStorage.getItem(KEY);
+    return saved && !isNaN(new Date(saved)) ? saved : defaultTarget();
+  });
+  const change = (v) => {
+    if (!v) return; // 清空欄位時保留原本的時間
+    setValue(v);
+    localStorage.setItem(KEY, v);
+  };
+
+  const target = new Date(value);
   const ms = Math.max(0, target - now);
   return {
+    value,
+    change,
     target: fmt(target),
     isToday: ms === 0,
     parts: [
@@ -31,7 +54,7 @@ function useCountdown() {
 }
 
 export default function Hero() {
-  const { target, isToday, parts } = useCountdown();
+  const { value, change, target, isToday, parts } = useCountdown();
   return (
     <header className="hero">
       <Snow />
@@ -55,7 +78,11 @@ export default function Hero() {
               </li>
           </ul>
           <p>禮物不重要，心意最重要，<del>只要不要是垃圾就好</del>・{target}・準時開獎</p>
-          <div className="cd" aria-label="距離聖誕節倒數">
+          <div className="pick">
+            <label htmlFor="target">開獎時間</label>
+            <input id="target" type="datetime-local" value={value} onChange={(e) => change(e.target.value)} />
+          </div>
+          <div className="cd" aria-label="距離開獎倒數">
             {isToday ? (
               <div>
                 <b>🎄</b>

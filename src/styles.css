@@ -21,6 +21,9 @@ label{display:block;font-size:14px;color:var(--mute);margin:0 0 4px;font-weight:
 .comments{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .comments li{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:14px 14px 14px 4px;padding:6px 12px;font-size:14px;color:#f7f3ea}
 .comments b{color:var(--gold);margin-right:6px;font-weight:700}
+.pick{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.pick label{margin:0;color:#cfe0d6}
+.pick input{width:auto;color-scheme:dark;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:#fff}
 .cd{display:flex;gap:10px;flex-wrap:wrap}
 .cd div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:10px 14px;text-align:center;min-width:76px}
 .cd b{display:block;font:900 30px/1 "Noto Serif TC",serif;color:#fff}
@@ -45,30 +48,16 @@ main{padding-block:32px 60px}
 .note{font-size:13px;color:var(--mute)}
 
 
-.add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1.1fr) minmax(0,1.2fr) auto;gap:10px;align-items:end}
+.add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1.2fr) auto;gap:10px;align-items:end}
 @media(max-width:640px){.add{grid-template-columns:1fr}}
-.xfile{position:relative;display:flex;align-items:center;gap:10px;min-height:44px}
-.xfile input{position:absolute;inset:0;z-index:1;opacity:0;width:100%;height:100%;cursor:pointer}
-.xfile-btn,.xfile-name{pointer-events:none}
-.xfile,.xfile input::file-selector-button{cursor:pointer}
-.xfile-btn{display:inline-flex;align-items:center;gap:8px;margin:0;min-height:44px;padding:0 16px;border-radius:10px;font-size:15px;font-weight:700;color:#fff;white-space:nowrap;background:repeating-linear-gradient(135deg,var(--red) 0 10px,#b00d27 10px 20px);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),0 2px 0 #7d0a1c;transition:transform .15s}
-.xfile:hover .xfile-btn{transform:translateY(-1px) rotate(-1deg)}
-.xfile input:focus-visible+.xfile-btn{outline:3px solid var(--gold);outline-offset:2px}
-.xfile-name{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;margin-top:18px}
-.person{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
-.ph{display:block;aspect-ratio:4/3;border-radius:10px;overflow:hidden;margin:0;position:relative;background:repeating-linear-gradient(45deg,var(--bg) 0 12px,var(--line) 12px 13px);border:2px dashed var(--line)}
-.ph img{width:100%;height:100%;object-fit:cover;display:block}
-.ph.has{border:0}
-.ph .hint{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:4px;color:var(--mute);font-size:15px;text-align:center}
-.ph .hint b{font-size:34px;color:var(--red);line-height:1}
-.ph .lock{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;padding:2px 8px;border-radius:99px}
-.pv{display:flex;gap:12px;align-items:center;margin-top:4px}.pv img{width:96px;aspect-ratio:4/3;object-fit:cover;border-radius:8px}
+.person{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;position:relative}
 .person .top{display:flex;align-items:center;gap:10px}
 .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
 .person h3{font-size:19px;flex:1}
-.x{background:none;color:var(--mute);padding:0 10px;min-height:36px;font-size:20px}
-.x:hover{color:var(--red)}
+/* 移除按鈕固定在每張卡片右上角，不管它寫在卡片的哪個位置 */
+.x{position:absolute;top:6px;right:6px;z-index:2;width:36px;min-height:36px;padding:0;border-radius:50%;background:var(--card);color:var(--mute);font-size:22px;line-height:1;display:grid;place-items:center}
+.x:hover{color:#fff;background:var(--red)}
 .person textarea{font-size:15px;min-height:64px}
 .empty{padding:28px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:14px;margin-top:18px}
 
@@ -97,7 +86,6 @@ main{padding-block:32px 60px}
 @keyframes wig{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
 .result{text-align:center}
 .result .to{font:900 clamp(36px,7vw,56px)/1.1 "Noto Serif TC",serif;color:var(--red);margin:6px 0 14px}
-.gphoto{width:100%;max-width:420px;aspect-ratio:4/3;object-fit:cover;border-radius:14px;display:block;margin:0 auto 12px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
 .wishbox{background:var(--bg);border-radius:12px;padding:14px 16px;text-align:start;border:1px solid var(--line)}
 .rules{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
 .rules span{background:var(--pine);color:#fff;border-radius:99px;padding:4px 12px;font-size:14px}
@@ -114,4 +102,3 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .check i.ok{background:#2f855a}.check i.warn{background:#b7791f}.check i.bad{background:#c8102e}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 button:disabled{opacity:.5;cursor:not-allowed}
-.ph{margin:0}

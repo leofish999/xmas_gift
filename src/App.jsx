@@ -29,7 +29,7 @@ export default function App() {
     const ok = saveState(state);
     if (!ok && !warned.current) {
       warned.current = true;
-      setToast('照片太多，這台裝置存不下了，重新整理後可能遺失');
+      setToast('這台裝置存不下了，重新整理後可能遺失');
     }
     if (ok) warned.current = false;
   }, [state]);
@@ -50,20 +50,22 @@ export default function App() {
   const actions = {
     setTab: (tab) => setState((s) => ({ ...s, tab })),
 
-    addPerson: ({ name, gift, place, photo }) => {
-      updatePeople((ps) => [...ps, { id: uid(), name, gift, place, photo }]);
-      notify(`${name} 已加入，照片已鎖定`);
+    addPerson: ({ name, gift, place }) => {
+      updatePeople((ps) => [...ps, { id: uid(), name, gift, place }]);
+      notify(`${name} 已加入`);
     },
 
+    removePerson: (id) => {
+      const person = state.people.find((p) => p.id === id);
+      if (!person) return;
+      undoRef.current = { type: 'one', person };
+      updatePeople((ps) => ps.filter((p) => p.id !== id));
+      notify(`已移除 ${person.name}，可按 Ctrl+Z 復原`);
+    },
 
-
-    // 照片加入後不能改，只開放修改禮物名稱
+    // 改禮物名稱不影響抽籤結果
     setGift: (id, gift) =>
       setState((s) => ({ ...s, sample: false, people: s.people.map((p) => (p.id === id ? { ...p, gift } : p)) })),
-
-    // 改送禮地點不影響抽籤結果
-    setPlace: (id, place) =>
-      setState((s) => ({ ...s, sample: false, people: s.people.map((p) => (p.id === id ? { ...p, place } : p)) })),
 
     draw: () => {
       const pairs = drawPairs(state.people);
