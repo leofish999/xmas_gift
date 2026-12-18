@@ -23,7 +23,8 @@ export default function App({ version }) {
   // 聯誼版每個人都一定要選性別
   const needGender = version === 'date';
   const [state, setState] = useState(() => {
-    const s = loadState();
+    // 每個版本讀自己的名單，不跟其他版本共用
+    const s = loadState(version);
     if (!TABS.some(([k]) => k === s.tab)) s.tab = 'people';
     return s;
   });
@@ -39,13 +40,13 @@ export default function App({ version }) {
 
   // 存檔
   useEffect(() => {
-    const ok = saveState(state);
+    const ok = saveState(state, version);
     if (!ok && !warned.current) {
       warned.current = true;
       setToast('這台裝置存不下了，重新整理後可能遺失');
     }
     if (ok) warned.current = false;
-  }, [state]);
+  }, [state, version]);
 
   const notify = useCallback((msg) => setToast(msg), []);
 
@@ -128,7 +129,7 @@ export default function App({ version }) {
       <main className="wrap">
         {state.tab === 'people' && <GiftWall state={state} actions={actions} notify={notify} needGender={needGender} />}
         {state.tab === 'draw' && <DrawPanel state={state} actions={actions} needGender={needGender} />}
-        {state.tab === 'reveal' && <RevealPanel state={state} actions={actions} targetLabel={formatTargetDate(target)} />}
+        {state.tab === 'reveal' && <RevealPanel state={state} actions={actions} targetLabel={formatTargetDate(target)} needGender={needGender} />}
       </main>
       <footer>
         <div className="wrap">

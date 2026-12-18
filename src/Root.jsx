@@ -7,7 +7,7 @@ import { BASE } from './lib/routes.js';
 export const PAGES = [
   { path: 'xmas', title: '一般版', desc: '一般的交換禮物頁', Component: App },
   { path: 'special', title: '特別版', desc: '也可能交換垃圾?', Component: App },
-  { path: 'date', title: '聯誼版', desc: '禮物一定是送給異性', Component: App },
+  { path: 'date', title: '聯誼版', desc: '禮物一定是跟異性配對', Component: App },
 ];
 
 

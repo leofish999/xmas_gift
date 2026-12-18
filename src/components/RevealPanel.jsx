@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { giverFor } from '../lib/draw.js';
 
-export default function RevealPanel({ state, actions, targetLabel }) {
+// needGender：聯誼版，禮物盒顏色會依開獎的人的性別改變
+export default function RevealPanel({ state, actions, targetLabel, needGender }) {
   const { people, pairs, seen } = state;
   const [who, setWho] = useState('');
   const [open, setOpen] = useState(false);
@@ -50,7 +51,7 @@ export default function RevealPanel({ state, actions, targetLabel }) {
 
         {!showingAll && <div className="reveal">
           <button className={`gift ${open ? 'open' : ''}`} type="button" aria-label="打開禮物盒" onClick={clickGift}>
-            <GiftBox />
+            <GiftBox colors={needGender && me?.gender === 'f' ? BOX_BLUE : BOX_RED} />
           </button>
 
           <div className="result">
@@ -184,13 +185,18 @@ function Result({ pairs, me, open, people, targetLabel, goDraw, hide }) {
   );
 }
 
-function GiftBox() {
+// 禮物盒顏色：[盒身, 盒蓋]。聯誼版女生開獎是藍色（男生送的），男生開獎是紅色（女生送的）
+const BOX_RED = ['#c8102e', '#a50d26'];
+const BOX_BLUE = ['#2563c9', '#1c4c9e'];
+
+function GiftBox({ colors = BOX_RED }) {
+  const [body, lid] = colors;
   return (
     <svg viewBox="0 0 200 200">
-      <rect x="30" y="90" width="140" height="100" rx="6" fill="#c8102e" />
+      <rect x="30" y="90" width="140" height="100" rx="6" fill={body} />
       <rect x="92" y="90" width="16" height="100" fill="#e9b949" />
       <g className="lid">
-        <rect x="22" y="66" width="156" height="30" rx="6" fill="#a50d26" />
+        <rect x="22" y="66" width="156" height="30" rx="6" fill={lid} />
         <rect x="92" y="66" width="16" height="30" fill="#e9b949" />
         <path d="M100 66 C70 30 50 50 70 62 Z M100 66 C130 30 150 50 130 62 Z" fill="#e9b949" />
       </g>
