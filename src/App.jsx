@@ -70,6 +70,13 @@ export default function App() {
       notify(`已移除 ${person.name}，可按 Ctrl+Z 復原`);
     },
 
+    clearAll: () => {
+      if (state.people.length === 0) return;
+      undoRef.current = { type: 'all', people: state.people };
+      updatePeople(() => []);
+      notify('已清除全部，可按 Ctrl+Z 復原');
+    },
+
     // 改禮物名稱不影響抽籤結果
     setGift: (id, gift) =>
       setState((s) => ({ ...s, sample: false, people: s.people.map((p) => (p.id === id ? { ...p, gift } : p)) })),

@@ -7,6 +7,8 @@ export default function GiftWall({ state, actions, notify }) {
   const { people } = state;
   // 等待確認要刪除的人；null 代表沒有開啟確認視窗
   const [pending, setPending] = useState(null);
+  // 是否開啟「全部清除」確認視窗
+  const [confirmClear, setConfirmClear] = useState(false);
 
   return (
     <section>
@@ -15,9 +17,14 @@ export default function GiftWall({ state, actions, notify }) {
           <h2>禮物牆</h2>
           <p>{people.length} 份禮物。至少 3 人才能抽籤。</p>
         </div>
+        {people.length > 0 && (
+          <button className="ghost" type="button" onClick={() => setConfirmClear(true)}>
+            全部清除
+          </button>
+        )}
       </div>
 
-      <AddForm people={people} onAdd={actions.addPerson} notify={notify} />
+      <AddForm people={people} hasPairs={!!state.pairs} onAdd={actions.addPerson} notify={notify} />
 
       {state.sample && (
         <p className="note" style={{ margin: '10px 2px 0' }}>
@@ -48,27 +55,62 @@ export default function GiftWall({ state, actions, notify }) {
         {pending?.name} 帶來的「{pending?.gift || '禮物'}」會從禮物牆上移除。
         {state.pairs && <b>目前的抽籤結果也會被清除，需要重新抽籤。</b>}
       </ConfirmDialog>
+
+      <ConfirmDialog
+        open={confirmClear}
+        title="確定要清除全部禮物嗎？"
+        confirmText="全部清除"
+        onCancel={() => setConfirmClear(false)}
+        onConfirm={() => {
+          actions.clearAll();
+          setConfirmClear(false);
+        }}
+      >
+        禮物牆上的 {people.length} 份禮物都會被移除。
+        {state.pairs && <b>目前的抽籤結果也會被清除，需要重新抽籤。</b>}
+      </ConfirmDialog>
     </section>
   );
 }
 
-function AddForm({ people, onAdd, notify }) {
+function AddForm({ people, hasPairs, onAdd, notify }) {
   const [name, setName] = useState('');
   const [gift, setGift] = useState('');
+  // 已抽完籤時，先暫存要加入的人，等使用者確認
+  const [pendingAdd, setPendingAdd] = useState(null);
   const nameRef = useRef(null);
+
+  const doAdd = (person) => {
+    onAdd(person);
+    setName('');
+    setGift('');
+    nameRef.current?.focus();
+  };
 
   const submit = (e) => {
     e.preventDefault();
     const n = name.trim();
     if (!n) return nameRef.current?.focus();
     if (people.some((p) => p.name === n)) return notify('這個名字已經有了');
-    onAdd({ name: n, gift: gift.trim() });
-    setName('');
-    setGift('');
-    nameRef.current?.focus();
+    const person = { name: n, gift: gift.trim() };
+    if (hasPairs) return setPendingAdd(person);
+    doAdd(person);
   };
 
   return (
+    <>
+    <ConfirmDialog
+      open={!!pendingAdd}
+      title="已經抽完籤了"
+      confirmText="仍要加入"
+      onCancel={() => setPendingAdd(null)}
+      onConfirm={() => {
+        doAdd(pendingAdd);
+        setPendingAdd(null);
+      }}
+    >
+      如果仍要加入 {pendingAdd?.name}，<b>目前的抽籤結果會被清除，需要重新抽籤。</b>
+    </ConfirmDialog>
     <form className="card add" onSubmit={submit}>
       <div>
         <label htmlFor="newName">名稱</label>
@@ -82,6 +124,7 @@ function AddForm({ people, onAdd, notify }) {
         加入
       </button>
     </form>
+    </>
   );
 }
 
