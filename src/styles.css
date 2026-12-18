@@ -880,3 +880,166 @@ button:disabled {
     opacity: .5;
     cursor: not-allowed
 }
+
+/* 首頁：選擇三種頁面 */
+.home {
+    position: relative;
+    min-height: 100vh;
+    background: var(--pine);
+    color: #f7f3ea;
+    overflow: hidden
+}
+
+.home canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none
+}
+
+.home-in {
+    position: relative;
+    padding-block: clamp(48px, 12vh, 120px) 60px;
+    text-align: center
+}
+
+.home h1 {
+    font-size: clamp(36px, 7vw, 60px);
+    font-weight: 900
+}
+
+.home-in > p {
+    margin: 10px 0 36px;
+    color: #cfe0d6
+}
+
+.home-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 18px
+}
+
+.home-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    height: 100%;
+    padding: 32px 20px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, .08);
+    border: 1.5px solid rgba(255, 255, 255, .18);
+    color: #fff;
+    text-decoration: none;
+    transition: transform .2s, background .2s, border-color .2s
+}
+
+.home-card:hover {
+    transform: translateY(-4px);
+    background: rgba(255, 255, 255, .14);
+    border-color: var(--gold)
+}
+
+.home-icon {
+    font-size: 48px;
+    line-height: 1
+}
+
+.home-card h2 {
+    font-size: 26px
+}
+
+.home-desc {
+    font-size: 14px;
+    color: #cfe0d6
+}
+
+.home-link {
+    color: #cfe0d6
+}
+
+.home-link:hover {
+    color: #fff
+}
+
+/* 聯誼版：性別單選 */
+.add.has-gender {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.6fr) auto
+}
+
+@media(max-width:640px) {
+    .add.has-gender {
+        grid-template-columns: 1fr
+    }
+}
+
+.gender {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0
+}
+
+.gender legend {
+    padding: 0;
+    margin: 0 0 4px;
+    font-size: 14px;
+    color: var(--mute);
+    font-weight: 500
+}
+
+.gender-opts {
+    display: flex;
+    gap: 6px
+}
+
+.gender-opts label {
+    position: relative;
+    margin: 0;
+    font-size: 16px;
+    color: var(--ink)
+}
+
+/* 隱藏原生圓點，用整顆按鈕表示選取狀態；仍可用鍵盤操作 */
+.gender-opts input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px
+}
+
+.gender-opts span {
+    display: grid;
+    place-items: center;
+    min-width: 52px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    background: var(--bg);
+    cursor: pointer;
+    font-weight: 700
+}
+
+.gender-opts input:checked + span {
+    background: var(--pine2);
+    border-color: var(--pine2);
+    color: #fff
+}
+
+.gender-opts input:focus-visible + span {
+    outline: 3px solid var(--gold);
+    outline-offset: 2px
+}
+
+.gender.missing legend {
+    color: var(--red)
+}
+
+.gender.missing span {
+    border-color: var(--red)
+}

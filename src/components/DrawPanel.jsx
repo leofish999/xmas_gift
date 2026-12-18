@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import ConfirmDialog from './ConfirmDialog.jsx';
+import { genderCount } from '../lib/draw.js';
 
-export default function DrawPanel({ state, actions }) {
+// needGender：聯誼版，每個人都選了性別才能抽籤
+export default function DrawPanel({ state, actions, needGender }) {
   const { people, pairs, seen } = state;
   const [msg, setMsg] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
@@ -20,6 +22,13 @@ export default function DrawPanel({ state, actions }) {
     [people.length >= 3 ? 'ok' : 'bad', `參加人數 ${people.length} 人（需 3 人以上）`],
     [dup ? 'bad' : 'ok', dup ? '有重複的名字，請改成不同的稱呼' : '名字沒有重複']
   ];
+  if (needGender) {
+    const noGender = people.filter((p) => !p.gender).length;
+    checks.push([noGender ? 'bad' : 'ok', noGender ? `還有 ${noGender} 人沒選性別，請到禮物牆補選` : '每個人都選了性別']);
+    // 禮物一定送給異性，所以男女要一樣多
+    const { men, women, ok } = genderCount(people);
+    checks.push([ok ? 'ok' : 'bad', `男生 ${men} 人、女生 ${women} 人${ok ? '，人數相同' : '（異性配對需要男女人數一樣多）'}`]);
+  }
   const canDraw = !pairs && !checks.some(([s]) => s === 'bad');
   const seenCount = pairs ? people.filter((p) => seen[p.id]).length : 0;
 
@@ -36,7 +45,10 @@ export default function DrawPanel({ state, actions }) {
       <div className="sec-h">
         <div>
           <h2>抽籤</h2>
-          <p>每人帶一份、抽一份，不會抽到自己的禮物，也會避開指定對象帶來的禮物。</p>
+          <p>
+            每人帶一份、抽一份，不會抽到自己的禮物，也會避開指定對象帶來的禮物。
+            {needGender && '聯誼版一定會抽到異性帶來的禮物。'}
+          </p>
         </div>
       </div>
 

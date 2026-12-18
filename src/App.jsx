@@ -8,6 +8,8 @@ import Toast from './components/Toast.jsx';
 import { loadState, saveState, uid } from './lib/storage.js';
 import { drawPairs } from './lib/draw.js';
 import { loadTarget, saveTarget, formatTargetDate } from './lib/target.js';
+import { BASE } from './lib/routes.js';
+import { textFor } from './versionText.jsx';
 
 const TABS = [
   ['people', '1 禮物牆'],
@@ -15,7 +17,11 @@ const TABS = [
   ['reveal', '3 開獎'],
 ];
 
-export default function App() {
+// version：目前是哪個版本（Root.jsx 的 PAGES path），用來切換頁首文字
+export default function App({ version }) {
+  const text = textFor(version);
+  // 聯誼版每個人都一定要選性別
+  const needGender = version === 'date';
   const [state, setState] = useState(() => {
     const s = loadState();
     if (!TABS.some(([k]) => k === s.tab)) s.tab = 'people';
@@ -49,7 +55,7 @@ export default function App() {
       setState((s) => {
         const people = fn(s.people);
         if (s.pairs) setTimeout(() => notify('名單有變動，抽籤結果已清除'));
-        return { ...s, people, pairs: null, seen: {}, showAll: false, sample: false };
+        return { ...s, people, pairs: null, seen: {}, showAll: false };
       }),
     [notify]
   );
@@ -57,8 +63,8 @@ export default function App() {
   const actions = {
     setTab: (tab) => setState((s) => ({ ...s, tab })),
 
-    addPerson: ({ name, gift }) => {
-      updatePeople((ps) => [...ps, { id: uid(), name, gift }]);
+    addPerson: ({ name, gift, gender }) => {
+      updatePeople((ps) => [...ps, { id: uid(), name, gift, ...(gender && { gender }) }]);
       notify(`${name} 已加入`);
     },
 
@@ -77,12 +83,15 @@ export default function App() {
       notify('已清除全部，可按 Ctrl+Z 復原');
     },
 
+    // 聯誼版：補填或修改性別。性別會影響異性配對，所以跟改名單一樣會清掉抽籤結果
+    setGender: (id, gender) => updatePeople((ps) => ps.map((p) => (p.id === id ? { ...p, gender } : p))),
+
     // 改禮物名稱不影響抽籤結果
     setGift: (id, gift) =>
-      setState((s) => ({ ...s, sample: false, people: s.people.map((p) => (p.id === id ? { ...p, gift } : p)) })),
+      setState((s) => ({ ...s, people: s.people.map((p) => (p.id === id ? { ...p, gift } : p)) })),
 
     draw: () => {
-      const pairs = drawPairs(state.people);
+      const pairs = drawPairs(state.people, { opposite: needGender });
       if (!pairs) return false;
       setState((s) => ({ ...s, pairs, seen: {}, showAll: false }));
       notify('🎁 抽籤完成');
@@ -114,11 +123,11 @@ export default function App() {
 
   return (
     <>
-      <Hero value={target} onChange={changeTarget} />
+      <Hero value={target} onChange={changeTarget} text={text} />
       <Tabs tabs={TABS} current={state.tab} onChange={actions.setTab} />
       <main className="wrap">
-        {state.tab === 'people' && <GiftWall state={state} actions={actions} notify={notify} />}
-        {state.tab === 'draw' && <DrawPanel state={state} actions={actions} />}
+        {state.tab === 'people' && <GiftWall state={state} actions={actions} notify={notify} needGender={needGender} />}
+        {state.tab === 'draw' && <DrawPanel state={state} actions={actions} needGender={needGender} />}
         {state.tab === 'reveal' && <RevealPanel state={state} actions={actions} targetLabel={formatTargetDate(target)} />}
       </main>
       <footer>
@@ -126,7 +135,7 @@ export default function App() {
           <span>
             {state.people.length} 份禮物・{state.pairs ? '已抽籤' : '尚未抽籤'}
           </span>
-          <span></span>
+          <a className="home-link" href={BASE}>← 回首頁</a>
         </div>
       </footer>
       <Toast message={toast} onDone={() => setToast('')} />

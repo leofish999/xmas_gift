@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Snow from './Snow.jsx';
+import MistletoeGirl from './MistletoeGirl.jsx';
 import { formatTarget } from '../lib/target.js';
 
 // value：開獎時間（由 App 管理，開獎頁也會用到）
@@ -24,7 +25,8 @@ function useCountdown(value) {
   };
 }
 
-export default function Hero({ value, onChange }) {
+// text：這個版本的頁首文字，見 versionText.jsx
+export default function Hero({ value, onChange, text }) {
   const { target, isToday, parts } = useCountdown(value);
   const change = (v) => v && onChange(v); // 清空欄位時保留原本的時間
   return (
@@ -32,18 +34,16 @@ export default function Hero({ value, onChange }) {
       <Snow />
       <div className="wrap">
         <div>
-          <h1 contenteditable="plaintext-only">聖誕交換<del>垃圾</del>禮物</h1>
-          <ul className="comments" aria-label="大家的留言">
-              <li >
-                <b>交換禮物衛冕冠軍的媽媽</b>
-                <p>我小孩的房間好亂，簡直跟福德坑一樣。難怪可以一直獲選交換<del>垃圾</del>禮物的冠軍</p>
+          <h1 contentEditable="plaintext-only" suppressContentEditableWarning>{text.title}</h1>
+          {text.comments&&<ul className="comments" aria-label="大家的留言">
+            {text.comments.map((c) => (
+              <li key={c.who}>
+                <b>{c.who}</b>
+                <p>{c.say}</p>
               </li>
-              <li >
-                <b>喜歡交換禮物的小美</b>
-                <p>交換禮物的地點都可以，但是我覺得垃圾場比較好，比較好拿我想送的禮物</p>
-              </li>
-          </ul>
-          <p contenteditable="plaintext-only">禮物不重要，心意最重要，<del>只要不要是垃圾就好</del></p>
+            ))}
+          </ul>}
+          <p contentEditable="plaintext-only" suppressContentEditableWarning>{text.tagline}</p>
           <p>{target} 準時開獎</p>
           <div className="pick">
             <label htmlFor="target">開獎時間</label>
@@ -65,7 +65,7 @@ export default function Hero({ value, onChange }) {
             )}
           </div>
         </div>
-        <Tree />
+        {text.art === 'mistletoe' ? <MistletoeGirl /> : <Tree />}
       </div>
     </header>
   );

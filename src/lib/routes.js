@@ -1,0 +1,3 @@
+// 所有頁面都放在 #/xmas/ 底下：首頁是 #/xmas/，各版本是 #/xmas/v1 …
+// 用網址的 # 切換頁面，GitHub Pages 不用另外設定就能重新整理、分享連結
+export const BASE = '#/xmas/';
